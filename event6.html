@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mood Button App</title>
+</head>
+<body>
+    
+    <h1>How Are You Feeling Today?</h1>
+
+    <h2 id="moodText">Click a bood button</h2>
+
+    <button onclick="happy()">Happy</button>
+    <button onclick="excited()">Excited</button>
+    <button onclick="tired()">Tired</button>
+    <button onclick="sad()">Sad</button>
+    <button onclick="angry()">Angry</button>
+
+    <script>
+        function happy(){
+            document.getElementById("moodText").innerHTML = "I am happy today!";
+            document.body.style.backgroundColor = "yellow";
+        }
+
+        function excited(){
+            document.getElementById("moodText").innerHTML = "I am excited to learn JavaScript!";
+            document.body.style.backgroundColor = "lightgreen";
+        }
+
+        function tired(){
+            document.getElementById("moodText").innerHTML = "I am tired, but i will still try.";
+            document.body.style.backgroundColor = "lightblue";
+        }
+
+        function sad(){
+            document.getElementById("moodText").innerHTML = "I am sad, but I won't give up!";
+            document.body.style.backgroundColor = "blue";
+        }
+
+        function angry(){
+           document.getElementById("moodText").innerHTML = "Why is it not working!";
+           document.body.style.backgroundColor = "pink";
+        }
+    </script>
+
+</body>
+</html>

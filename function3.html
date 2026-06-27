@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check My Age</title>
+</head>
+<body>
+    
+    <h1>Check My Age</h1>
+    <button onclick="checkMyAge()">Check My Age</button>
+
+    <script>
+        function checkMyAge(){
+            let age = Number(prompt("How old are you?"));
+            if (age>= 12){
+                alert("You can join the advanced class.");
+            } else {
+                alert("You can join the beginner class.");
+            }
+        }
+    </script>
+</body>
+</html>

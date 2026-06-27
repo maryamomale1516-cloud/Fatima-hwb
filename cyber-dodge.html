@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber-Dodge // Mainframe Security</title>
+    <style>
+        body {
+            background-color: #0d0e15;
+            color: #00ffcc;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        h1 {
+            text-shadow: 0 0 10px #00ffcc;
+            margin-bottom: 10px;
+        }
+        canvas {
+            border: 2px solid #ff0055;
+            box-shadow: 0 0 20px #ff0055;
+            background-color: #12131c;
+            cursor: none; /* Hides the mouse cursor over the game */
+        }
+        .instructions {
+            margin-top: 15px;
+            color: #888;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>CYBER-DODGE</h1>
+    <canvas id="gameCanvas" width="400" height="500"></canvas>
+    <div class="instructions">Move your mouse left and right to dodge the malware.</div>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        // --- 📦 OUR GAME VARIABLES ---
+        let score = 0;
+        let gameSpeed = 3;
+        let isGameOver = false;
+
+        // Player Box Variable
+        let player = {
+            x: 180,
+            y: 440,
+            width: 40,
+            height: 20,
+            color: "#00ffcc"
+        };
+
+        // Enemy Box Variable
+        let enemy = {
+            x: Math.random() * 360,
+            y: 0,
+            size: 30,
+            color: "#ff0055"
+        };
+
+        // --- 🎛️ CONTROLS ---
+        // Track the mouse movement to move the player variable
+        canvas.addEventListener("mousemove", (event) => {
+            let rect = canvas.getBoundingClientRect();
+            // Put the mouse X position inside our player's X variable
+            player.x = event.clientX - rect.left - player.width / 2;
+        });
+
+        // Restart game on click if game over
+        canvas.addEventListener("click", () => {
+            if (isGameOver) {
+                score = 0;
+                gameSpeed = 3;
+                enemy.y = 0;
+                enemy.x = Math.random() * (canvas.width - enemy.size);
+                isGameOver = false;
+                gameLoop();
+            }
+        });
+
+        // --- 🕹️ MAIN GAME LOOP ---
+        function gameLoop() {
+            if (isGameOver) return;
+
+            // 1. Clear the screen for the new frame
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Move the Enemy downwards using the gameSpeed variable
+            enemy.y += gameSpeed;
+
+            // 3. Check if enemy hit the bottom of the screen
+            if (enemy.y > canvas.height) {
+                enemy.y = 0;
+                enemy.x = Math.random() * (canvas.width - enemy.size);
+                score += 1; // Increase score variable!
+                gameSpeed += 0.5; // Make the game faster and harder!
+            }
+
+            // 4. Collision Detection (Did the enemy hit the player?)
+            if (
+                enemy.x < player.x + player.width &&
+                enemy.x + enemy.size > player.x &&
+                enemy.y < player.y + player.height &&
+                enemy.y + enemy.size > player.y
+            ) {
+                isGameOver = true;
+            }
+
+            // 5. DRAW THE PLAYER (Neon Cyan Ship)
+            ctx.fillStyle = player.color;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = player.color;
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+
+            // 6. DRAW THE ENEMY (Neon Magenta Malware)
+            ctx.fillStyle = enemy.color;
+            ctx.shadowColor = enemy.color;
+            ctx.fillRect(enemy.x, enemy.y, enemy.size, enemy.size);
+
+            // 7. DRAW THE SCORE
+            ctx.fillStyle = "#ffffff";
+            ctx.shadowBlur = 0;
+            ctx.font = "18px 'Courier New'";
+            ctx.fillText("SCORE: " + score, 20, 30);
+
+            // 8. GAME OVER SCREEN
+            if (isGameOver) {
+                ctx.fillStyle = "rgba(0, 0, 0, 0.8)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+               
+                ctx.fillStyle = "#ff0055";
+                ctx.font = "30px 'Courier New'";
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = "#ff0055";
+                ctx.fillText("SYSTEM CRASHED", 80, 230);
+               
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "16px 'Courier New'";
+                ctx.shadowBlur = 0;
+                ctx.fillText("Click to Reboot Mainframe", 85, 280);
+            }
+
+            // Tell the browser to run this loop again instantly
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Start the game!
+        gameLoop();
+    </script>
+</body>
+</html>

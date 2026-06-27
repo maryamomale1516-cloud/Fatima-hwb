@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Treasure Quest: Attack of the Shadow Monsters</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(to bottom, #020617, #111827);
+      font-family: Arial, sans-serif;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .wrapper {
+      width: 95%;
+      max-width: 980px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      color: #facc15;
+      font-size: 34px;
+      text-shadow: 0 0 18px rgba(250, 204, 21, 0.8);
+    }
+
+    .subtitle {
+      margin: 0 0 14px;
+      color: #cbd5e1;
+      font-size: 15px;
+    }
+
+    .game-area {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      overflow: hidden;
+      border: 4px solid #facc15;
+      border-radius: 24px;
+      box-shadow:
+        0 0 30px rgba(250, 204, 21, 0.45),
+        inset 0 0 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .stage-1 {
+      background: linear-gradient(to bottom, #38bdf8 0%, #7dd3fc 45%, #22c55e 45%, #15803d 100%);
+    }
+
+    .stage-2 {
+      background: linear-gradient(to bottom, #0f172a 0%, #312e81 45%, #365314 45%, #1a2e05 100%);
+    }
+
+    .stage-3 {
+      background: linear-gradient(to bottom, #475569 0%, #334155 45%, #92400e 45%, #451a03 100%);
+    }
+
+    .stage-4 {
+      background: linear-gradient(to bottom, #111827 0%, #581c87 45%, #7f1d1d 45%, #450a0a 100%);
+    }
+
+    .hud {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      flex-wrap: wrap;
+    }
+
+    .hud span {
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid rgba(250, 204, 21, 0.85);
+      border-radius: 999px;
+      padding: 8px 12px;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.3);
+    }
+
+    .cloud {
+      position: absolute;
+      width: 120px;
+      height: 40px;
+      background: white;
+      border-radius: 999px;
+      opacity: 0.75;
+      z-index: 1;
+    }
+
+    .cloud::before {
+      content: "";
+      position: absolute;
+      left: 24px;
+      top: -20px;
+      width: 46px;
+      height: 46px;
+      background: white;
+      border-radius: 50%;
+    }
+
+    .cloud::after {
+      content: "";
+      position: absolute;
+      right: 18px;
+      top: -14px;
+      width: 38px;
+      height: 38px;
+      background: white;
+      border-radius: 50%;
+    }
+
+    .cloud1 {
+      top: 80px;
+      left: 100px;
+    }
+
+    .cloud2 {
+      top: 130px;
+      right: 130px;
+    }
+
+    .moon {
+      position: absolute;
+      top: 70px;
+      right: 95px;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: #e0f2fe;
+      box-shadow: 0 0 30px rgba(224, 242, 254, 0.8);
+      z-index: 1;
+      display: none;
+    }
+
+    .ground {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 80px;
+      background: linear-gradient(to bottom, #78350f, #451a03);
+      border-top: 8px solid #22c55e;
+      z-index: 10;
+    }
+
+    .ground::before {
+      content: "";
+      position: absolute;
+      inset: 12px 0 0;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255,255,255,0.08) 0,
+          rgba(255,255,255,0.08) 20px,
+          transparent 20px,
+          transparent 40px
+        );
+    }
+
+    .platform {
+      position: absolute;
+      height: 32px;
+      background: linear-gradient(to bottom, #f97316, #c2410c);
+      border: 3px solid #7c2d12;
+      border-radius: 8px;
+      z-index: 12;
+      box-shadow: inset 0 6px 0 rgba(255,255,255,0.18);
+    }
+
+    .player {
+      position: absolute;
+      left: 60px;
+      bottom: 80px;
+      width: 44px;
+      height: 58px;
+      z-index: 30;
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.7));
+    }
+
+    .head {
+      position: absolute;
+      top: 0;
+      left: 9px;
+      width: 27px;
+      height: 24px;
+      background: #fbbf24;
+      border-radius: 8px;
+      border: 3px solid #78350f;
+    }
+
+    .hat {
+      position: absolute;
+      top: -7px;
+      left: 5px;
+      width: 36px;
+      height: 12px;
+      background: #92400e;
+      border-radius: 8px 8px 3px 3px;
+    }
+
+    .body {
+      position: absolute;
+      top: 24px;
+      left: 6px;
+      width: 33px;
+      height: 30px;
+      background: linear-gradient(to bottom, #2563eb, #1d4ed8);
+      border-radius: 8px;
+      border: 3px solid #1e3a8a;
+    }
+
+    .body::before {
+      content: "Q";
+      position: absolute;
+      top: 2px;
+      left: 8px;
+      color: #facc15;
+      font-weight: bold;
+      font-size: 17px;
+    }
+
+    .leg1,
+    .leg2 {
+      position: absolute;
+      bottom: -8px;
+      width: 14px;
+      height: 18px;
+      background: #111827;
+      border-radius: 4px;
+    }
+
+    .leg1 {
+      left: 8px;
+    }
+
+    .leg2 {
+      right: 8px;
+    }
+
+    .coin {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      background: radial-gradient(circle, #fef3c7, #facc15 60%, #ca8a04);
+      border: 3px solid #92400e;
+      border-radius: 50%;
+      z-index: 20;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.85);
+      animation: coinSpin 0.7s infinite alternate;
+    }
+
+    .coin::before {
+      content: "$";
+      color: #78350f;
+      font-weight: bold;
+      font-size: 20px;
+      line-height: 24px;
+    }
+
+    @keyframes coinSpin {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0.55); }
+    }
+
+    .heart {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      color: #ef4444;
+      font-size: 32px;
+      z-index: 20;
+      text-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
+      animation: heartBeat 0.7s infinite alternate;
+    }
+
+    @keyframes heartBeat {
+      from { transform: scale(1); }
+      to { transform: scale(1.2); }
+    }
+
+    .monster {
+      position: absolute;
+      bottom: 80px;
+      width: 50px;
+      height: 42px;
+      background: linear-gradient(to bottom, #111827, #450a0a);
+      border: 3px solid #ef4444;
+      border-radius: 22px 22px 8px 8px;
+      z-index: 25;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.65);
+    }
+
+    .monster::before,
+    .monster::after {
+      content: "";
+      position: absolute;
+      top: 12px;
+      width: 8px;
+      height: 8px;
+      background: #fef2f2;
+      border-radius: 50%;
+    }
+
+    .monster::before {
+      left: 12px;
+    }
+
+    .monster::after {
+      right: 12px;
+    }
+
+    .monster-mouth {
+      position: absolute;
+      left: 16px;
+      bottom: 8px;
+      width: 18px;
+      height: 5px;
+      background: #ef4444;
+      border-radius: 999px;
+    }
+
+    .key {
+      position: absolute;
+      width: 52px;
+      height: 24px;
+      z-index: 22;
+      display: none;
+    }
+
+    .key-circle {
+      position: absolute;
+      left: 0;
+      top: 2px;
+      width: 22px;
+      height: 22px;
+      border: 6px solid #facc15;
+      border-radius: 50%;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.85);
+    }
+
+    .key-stick {
+      position: absolute;
+      left: 20px;
+      top: 10px;
+      width: 30px;
+      height: 7px;
+      background: #facc15;
+      border-radius: 999px;
+    }
+
+    .key-stick::after {
+      content: "";
+      position: absolute;
+      right: 3px;
+      top: 6px;
+      width: 8px;
+      height: 10px;
+      background: #facc15;
+    }
+
+    .gate {
+      position: absolute;
+      right: 55px;
+      bottom: 80px;
+      width: 80px;
+      height: 105px;
+      border: 7px solid #22c55e;
+      border-bottom: none;
+      border-radius: 45px 45px 0 0;
+      z-index: 22;
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.9);
+    }
+
+    .gate::before {
+      content: "NEXT";
+      position: absolute;
+      top: -35px;
+      left: 8px;
+      color: #bbf7d0;
+      font-weight: bold;
+      font-size: 17px;
+      text-shadow: 0 0 12px #22c55e;
+    }
+
+    .final-chest {
+      position: absolute;
+      right: 55px;
+      bottom: 80px;
+      width: 82px;
+      height: 64px;
+      background: linear-gradient(to bottom, #b45309, #78350f);
+      border: 4px solid #451a03;
+      border-radius: 16px 16px 8px 8px;
+      z-index: 22;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.8);
+      display: none;
+    }
+
+    .final-chest::before {
+      content: "";
+      position: absolute;
+      left: -4px;
+      top: 23px;
+      width: 82px;
+      height: 9px;
+      background: #facc15;
+      border: 2px solid #92400e;
+    }
+
+    .final-chest::after {
+      content: "";
+      position: absolute;
+      left: 31px;
+      top: 28px;
+      width: 16px;
+      height: 19px;
+      background: #facc15;
+      border: 2px solid #92400e;
+      border-radius: 3px;
+    }
+
+    .warning {
+      position: absolute;
+      left: 50%;
+      top: 90px;
+      transform: translateX(-50%);
+      color: #fecaca;
+      background: rgba(127, 29, 29, 0.85);
+      border: 2px solid #ef4444;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: bold;
+      z-index: 60;
+      display: none;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.6);
+    }
+
+    .panel {
+      position: absolute;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 25px;
+    }
+
+    .panel-box {
+      max-width: 680px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 3px solid #facc15;
+      border-radius: 24px;
+      padding: 35px;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.45);
+    }
+
+    .panel-box h2 {
+      margin-top: 0;
+      color: #facc15;
+      font-size: 32px;
+    }
+
+    .panel-box p {
+      color: #e2e8f0;
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+    .btn {
+      border: none;
+      padding: 14px 28px;
+      border-radius: 999px;
+      background: #facc15;
+      color: #111827;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(250, 204, 21, 0.7);
+      margin-top: 10px;
+    }
+
+    .btn:hover {
+      background: #fde047;
+    }
+
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .control-btn {
+      width: 115px;
+      border: 2px solid #facc15;
+      background: #111827;
+      color: #fef3c7;
+      border-radius: 14px;
+      padding: 12px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.25);
+    }
+
+    .control-btn:hover {
+      background: #1f2937;
+    }
+
+    .note {
+      margin-top: 10px;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 650px) {
+      h1 {
+        font-size: 23px;
+      }
+
+      .game-area {
+        height: 480px;
+      }
+
+      .hud {
+        font-size: 11px;
+      }
+
+      .hud span {
+        padding: 6px 8px;
+      }
+
+      .panel-box {
+        padding: 24px 18px;
+      }
+
+      .panel-box h2 {
+        font-size: 24px;
+      }
+
+      .control-btn {
+        width: 95px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="wrapper">
+    <h1>Treasure Quest: Attack of the Shadow Monsters</h1>
+    <p class="subtitle">Collect coins, find keys, escape enemies, clear stages, and unlock the final treasure.</p>
+
+    <div class="game-area stage-1" id="gameArea">
+      <div class="cloud cloud1" id="cloud1"></div>
+      <div class="cloud cloud2" id="cloud2"></div>
+      <div class="moon" id="moon"></div>
+
+      <div class="hud">
+        <span id="scoreText">Score: 0</span>
+        <span id="coinText">Coins: 0/5</span>
+        <span id="lifeText">Lives: 3</span>
+        <span id="stageText">Stage: 1</span>
+        <span id="keyText">Key: No</span>
+      </div>
+
+      <div class="warning" id="warningText">Shadow monster is attacking!</div>
+
+      <div class="ground"></div>
+
+      <div id="levelItems"></div>
+
+      <div class="key" id="goldKey">
+        <div class="key-circle"></div>
+        <div class="key-stick"></div>
+      </div>
+
+      <div class="gate" id="gate"></div>
+      <div class="final-chest" id="finalChest"></div>
+
+      <div class="player" id="player">
+        <div class="hat"></div>
+        <div class="head"></div>
+        <div class="body"></div>
+        <div class="leg1"></div>
+        <div class="leg2"></div>
+      </div>
+
+      <div class="panel" id="startPanel">
+        <div class="panel-box">
+          <h2>Adventure Mission</h2>
+          <p>
+            Welcome, young explorer! Collect all the coins in each stage to reveal the golden key.
+            Pick the key and run to the green gate. But be careful — the shadow monsters will try to attack you.
+          </p>
+          <p>
+            Use <b>Left</b> and <b>Right</b> arrows to move. Press <b>Space</b> or <b>Up Arrow</b> to jump.
+          </p>
+          <button class="btn" onclick="startGame()">Start Adventure</button>
+        </div>
+      </div>
+
+      <div class="panel hidden" id="messagePanel">
+        <div class="panel-box">
+          <h2 id="messageTitle">Quest Over</h2>
+          <p id="messageText">Your quest has ended.</p>
+          <button class="btn" onclick="restartGame()">Play Again</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="control-btn" onmousedown="moveLeftStart()" onmouseup="stopMove()" ontouchstart="moveLeftStart()" ontouchend="stopMove()">Left</button>
+      <button class="control-btn" onclick="jump()">Jump</button>
+      <button class="control-btn" onmousedown="moveRightStart()" onmouseup="stopMove()" ontouchstart="moveRightStart()" ontouchend="stopMove()">Right</button>
+      <button class="control-btn" onclick="restartGame()">Restart</button>
+    </div>
+
+    <div class="note">
+      Keyboard: Left/Right to move, Space/Up Arrow to jump. Mobile: Use the buttons.
+    </div>
+  </div>
+
+  <script>
+    let gameArea = document.getElementById("gameArea");
+    let player = document.getElementById("player");
+    let levelItems = document.getElementById("levelItems");
+    let goldKey = document.getElementById("goldKey");
+    let gate = document.getElementById("gate");
+    let finalChest = document.getElementById("finalChest");
+    let warningText = document.getElementById("warningText");
+
+    let cloud1 = document.getElementById("cloud1");
+    let cloud2 = document.getElementById("cloud2");
+    let moon = document.getElementById("moon");
+
+    let scoreText = document.getElementById("scoreText");
+    let coinText = document.getElementById("coinText");
+    let lifeText = document.getElementById("lifeText");
+    let stageText = document.getElementById("stageText");
+    let keyText = document.getElementById("keyText");
+
+    let startPanel = document.getElementById("startPanel");
+    let messagePanel = document.getElementById("messagePanel");
+    let messageTitle = document.getElementById("messageTitle");
+    let messageText = document.getElementById("messageText");
+
+    let score = 0;
+    let totalCoins = 0;
+    let stageCoins = 0;
+    let lives = 3;
+    let stage = 1;
+    let hasKey = false;
+
+    let playerX = 60;
+    let playerY = 80;
+    let velocityY = 0;
+    let moveDirection = 0;
+
+    let gravity = 0.75;
+    let jumpPower = 15;
+    let moveSpeed = 6;
+
+    let isJumping = false;
+    let gameRunning = false;
+    let gameLoop;
+
+    let attackCooldown = false;
+
+    let levels = [
+      {
+        name: "Green Valley",
+        coinsNeeded: 5,
+        platforms: [
+          { left: 220, bottom: 165, width: 140 },
+          { left: 430, bottom: 235, width: 150 },
+          { left: 660, bottom: 170, width: 145 }
+        ],
+        coins: [
+          { left: 250, bottom: 215 },
+          { left: 470, bottom: 285 },
+          { left: 700, bottom: 220 },
+          { left: 350, bottom: 100 },
+          { left: 600, bottom: 100 }
+        ],
+        hearts: [
+          { left: 820, bottom: 110 }
+        ],
+        monsters: [
+          { left: 410, speed: 1.5 },
+          { left: 720, speed: 1.7 }
+        ],
+        key: { left: 770, bottom: 235 }
+      },
+
+      {
+        name: "Night Forest",
+        coinsNeeded: 6,
+        platforms: [
+          { left: 170, bottom: 170, width: 140 },
+          { left: 385, bottom: 250, width: 140 },
+          { left: 605, bottom: 205, width: 150 },
+          { left: 780, bottom: 295, width: 120 }
+        ],
+        coins: [
+          { left: 205, bottom: 220 },
+          { left: 425, bottom: 300 },
+          { left: 645, bottom: 255 },
+          { left: 810, bottom: 345 },
+          { left: 310, bottom: 100 },
+          { left: 540, bottom: 100 }
+        ],
+        hearts: [
+          { left: 710, bottom: 110 }
+        ],
+        monsters: [
+          { left: 300, speed: 1.8 },
+          { left: 620, speed: 2.1 },
+          { left: 795, speed: 1.7 }
+        ],
+        key: { left: 820, bottom: 360 }
+      },
+
+      {
+        name: "Rocky Desert",
+        coinsNeeded: 7,
+        platforms: [
+          { left: 145, bottom: 155, width: 120 },
+          { left: 315, bottom: 235, width: 130 },
+          { left: 505, bottom: 175, width: 135 },
+          { left: 690, bottom: 265, width: 135 },
+          { left: 820, bottom: 185, width: 110 }
+        ],
+        coins: [
+          { left: 175, bottom: 205 },
+          { left: 350, bottom: 285 },
+          { left: 540, bottom: 225 },
+          { left: 725, bottom: 315 },
+          { left: 850, bottom: 235 },
+          { left: 260, bottom: 100 },
+          { left: 650, bottom: 100 }
+        ],
+        hearts: [
+          { left: 470, bottom: 110 }
+        ],
+        monsters: [
+          { left: 250, speed: 2.2 },
+          { left: 500, speed: 2.3 },
+          { left: 730, speed: 2.4 }
+        ],
+        key: { left: 850, bottom: 250 }
+      },
+
+      {
+        name: "Dragon Castle",
+        coinsNeeded: 8,
+        platforms: [
+          { left: 135, bottom: 170, width: 120 },
+          { left: 300, bottom: 255, width: 120 },
+          { left: 480, bottom: 205, width: 130 },
+          { left: 650, bottom: 285, width: 130 },
+          { left: 810, bottom: 220, width: 110 }
+        ],
+        coins: [
+          { left: 165, bottom: 220 },
+          { left: 330, bottom: 305 },
+          { left: 515, bottom: 255 },
+          { left: 685, bottom: 335 },
+          { left: 840, bottom: 270 },
+          { left: 260, bottom: 100 },
+          { left: 560, bottom: 100 },
+          { left: 760, bottom: 100 }
+        ],
+        hearts: [
+          { left: 430, bottom: 115 }
+        ],
+        monsters: [
+          { left: 220, speed: 2.4 },
+          { left: 430, speed: 2.5 },
+          { left: 650, speed: 2.6 },
+          { left: 820, speed: 2.4 }
+        ],
+        key: { left: 845, bottom: 285 }
+      }
+    ];
+
+    function startGame() {
+      score = 0;
+      totalCoins = 0;
+      stageCoins = 0;
+      lives = 3;
+      stage = 1;
+      hasKey = false;
+
+      playerX = 60;
+      playerY = 80;
+      velocityY = 0;
+      moveDirection = 0;
+      isJumping = false;
+      gameRunning = true;
+      attackCooldown = false;
+
+      startPanel.classList.add("hidden");
+      messagePanel.classList.add("hidden");
+
+      loadStage();
+      updateHud();
+
+      clearInterval(gameLoop);
+      gameLoop = setInterval(updateGame, 20);
+    }
+
+    function restartGame() {
+      clearInterval(gameLoop);
+      startGame();
+    }
+
+    function loadStage() {
+      let level = levels[stage - 1];
+
+      levelItems.innerHTML = "";
+      hasKey = false;
+      stageCoins = 0;
+
+      playerX = 60;
+      playerY = 80;
+      velocityY = 0;
+      isJumping = false;
+
+      player.style.left = playerX + "px";
+      player.style.bottom = playerY + "px";
+
+      gameArea.classList.remove("stage-1", "stage-2", "stage-3", "stage-4");
+      gameArea.classList.add("stage-" + stage);
+
+      if (stage === 1) {
+        cloud1.style.display = "block";
+        cloud2.style.display = "block";
+        moon.style.display = "none";
+      } else {
+        cloud1.style.display = "none";
+        cloud2.style.display = "none";
+        moon.style.display = "block";
+      }
+
+      level.platforms.forEach(function(item) {
+        let platform = document.createElement("div");
+        platform.classList.add("platform");
+        platform.style.left = item.left + "px";
+        platform.style.bottom = item.bottom + "px";
+        platform.style.width = item.width + "px";
+        levelItems.appendChild(platform);
+      });
+
+      level.coins.forEach(function(item) {
+        let coin = document.createElement("div");
+        coin.classList.add("coin");
+        coin.style.left = item.left + "px";
+        coin.style.bottom = item.bottom + "px";
+        levelItems.appendChild(coin);
+      });
+
+      level.hearts.forEach(function(item) {
+        let heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerHTML = "❤";
+        heart.style.left = item.left + "px";
+        heart.style.bottom = item.bottom + "px";
+        levelItems.appendChild(heart);
+      });
+
+      level.monsters.forEach(function(item) {
+        let monster = document.createElement("div");
+        monster.classList.add("monster");
+        monster.style.left = item.left + "px";
+        monster.style.bottom = "80px";
+        monster.dataset.speed = item.speed;
+        monster.dataset.direction = "left";
+        monster.innerHTML = '<div class="monster-mouth"></div>';
+        levelItems.appendChild(monster);
+      });
+
+      goldKey.style.left = level.key.left + "px";
+      goldKey.style.bottom = level.key.bottom + "px";
+      goldKey.style.display = "none";
+
+      if (stage === levels.length) {
+        gate.style.display = "none";
+        finalChest.style.display = "block";
+      } else {
+        gate.style.display = "block";
+        finalChest.style.display = "none";
+      }
+
+      updateHud();
+    }
+
+    function updateGame() {
+      if (gameRunning === false) {
+        return;
+      }
+
+      movePlayer();
+      applyGravity();
+      moveMonsters();
+
+      checkPlatformCollision();
+      checkCoinCollision();
+      checkHeartCollision();
+      checkKeyCollision();
+      checkMonsterCollision();
+      checkGateCollision();
+
+      updateHud();
+    }
+
+    function movePlayer() {
+      playerX = playerX + moveDirection * moveSpeed;
+
+      if (playerX < 0) {
+        playerX = 0;
+      }
+
+      if (playerX > gameArea.clientWidth - 50) {
+        playerX = gameArea.clientWidth - 50;
+      }
+
+      player.style.left = playerX + "px";
+    }
+
+    function applyGravity() {
+      velocityY = velocityY - gravity;
+      playerY = playerY + velocityY;
+
+      if (playerY <= 80) {
+        playerY = 80;
+        velocityY = 0;
+        isJumping = false;
+      }
+
+      player.style.bottom = playerY + "px";
+    }
+
+    function jump() {
+      if (gameRunning === false) {
+        return;
+      }
+
+      if (isJumping === false) {
+        velocityY = jumpPower;
+        isJumping = true;
+      }
+    }
+
+    function moveLeftStart() {
+      if (gameRunning === false) {
+        return;
+      }
+
+      moveDirection = -1;
+    }
+
+    function moveRightStart() {
+      if (gameRunning === false) {
+        return;
+      }
+
+      moveDirection = 1;
+    }
+
+    function stopMove() {
+      moveDirection = 0;
+    }
+
+    document.addEventListener("keydown", function(event) {
+      if (event.key === "ArrowLeft") {
+        moveLeftStart();
+      }
+
+      if (event.key === "ArrowRight") {
+        moveRightStart();
+      }
+
+      if (event.code === "Space" || event.key === "ArrowUp") {
+        jump();
+      }
+    });
+
+    document.addEventListener("keyup", function(event) {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        stopMove();
+      }
+    });
+
+    function moveMonsters() {
+      let monsters = document.querySelectorAll(".monster");
+
+      monsters.forEach(function(monster) {
+        let monsterX = parseInt(monster.style.left);
+        let speed = Number(monster.dataset.speed);
+
+        if (monsterX < playerX) {
+          monsterX = monsterX + speed;
+        } else {
+          monsterX = monsterX - speed;
+        }
+
+        if (monsterX < 0) {
+          monsterX = 0;
+        }
+
+        if (monsterX > gameArea.clientWidth - 55) {
+          monsterX = gameArea.clientWidth - 55;
+        }
+
+        monster.style.left = monsterX + "px";
+      });
+    }
+
+    function getBox(element) {
+      return element.getBoundingClientRect();
+    }
+
+    function isColliding(a, b) {
+      let boxA = getBox(a);
+      let boxB = getBox(b);
+
+      return (
+        boxA.left < boxB.right &&
+        boxA.right > boxB.left &&
+        boxA.top < boxB.bottom &&
+        boxA.bottom > boxB.top
+      );
+    }
+
+    function checkPlatformCollision() {
+      let platforms = document.querySelectorAll(".platform");
+
+      platforms.forEach(function(platform) {
+        let playerBox = getBox(player);
+        let platformBox = getBox(platform);
+
+        if (
+          velocityY <= 0 &&
+          playerBox.left < platformBox.right &&
+          playerBox.right > platformBox.left &&
+          playerBox.bottom >= platformBox.top &&
+          playerBox.bottom <= platformBox.top + 25
+        ) {
+          let platformBottom = parseInt(platform.style.bottom);
+          let platformHeight = platform.offsetHeight;
+
+          playerY = platformBottom + platformHeight;
+          velocityY = 0;
+          isJumping = false;
+          player.style.bottom = playerY + "px";
+        }
+      });
+    }
+
+    function checkCoinCollision() {
+      let allCoins = document.querySelectorAll(".coin");
+
+      allCoins.forEach(function(coin) {
+        if (coin.style.display !== "none" && isColliding(player, coin)) {
+          coin.style.display = "none";
+          stageCoins = stageCoins + 1;
+          totalCoins = totalCoins + 1;
+          score = score + 10;
+
+          let level = levels[stage - 1];
+
+          if (stageCoins >= level.coinsNeeded) {
+            goldKey.style.display = "block";
+          }
+        }
+      });
+    }
+
+    function checkHeartCollision() {
+      let hearts = document.querySelectorAll(".heart");
+
+      hearts.forEach(function(heart) {
+        if (heart.style.display !== "none" && isColliding(player, heart)) {
+          heart.style.display = "none";
+
+          if (lives < 5) {
+            lives = lives + 1;
+          }
+
+          score = score + 20;
+        }
+      });
+    }
+
+    function checkKeyCollision() {
+      if (goldKey.style.display === "block" && isColliding(player, goldKey)) {
+        hasKey = true;
+        goldKey.style.display = "none";
+        score = score + 30;
+      }
+    }
+
+    function checkMonsterCollision() {
+      let monsters = document.querySelectorAll(".monster");
+
+      monsters.forEach(function(monster) {
+        if (isColliding(player, monster)) {
+          if (attackCooldown === false) {
+            attackCooldown = true;
+            loseLife();
+
+            warningText.style.display = "block";
+
+            playerX = 60;
+            playerY = 120;
+            velocityY = 0;
+
+            setTimeout(function() {
+              warningText.style.display = "none";
+              attackCooldown = false;
+            }, 1200);
+          }
+        }
+      });
+    }
+
+    function checkGateCollision() {
+      if (stage < levels.length) {
+        if (isColliding(player, gate)) {
+          if (hasKey === true) {
+            stage = stage + 1;
+            score = score + 50;
+            loadStage();
+          } else {
+            showSmallMessage("Find the Key!", "Collect all coins first, pick the golden key, then enter the gate.");
+          }
+        }
+      } else {
+        if (isColliding(player, finalChest)) {
+          if (hasKey === true) {
+            winGame();
+          } else {
+            showSmallMessage("Final Key Needed!", "Collect all coins and pick the final golden key.");
+          }
+        }
+      }
+    }
+
+    function showSmallMessage(title, text) {
+      messageTitle.innerHTML = title;
+      messageText.innerHTML = text;
+      messagePanel.classList.remove("hidden");
+
+      setTimeout(function() {
+        if (gameRunning === true) {
+          messagePanel.classList.add("hidden");
+        }
+      }, 1400);
+    }
+
+    function loseLife() {
+      lives = lives - 1;
+      updateHud();
+
+      if (lives <= 0) {
+        endGame();
+      }
+    }
+
+    function updateHud() {
+      let level = levels[stage - 1];
+
+      scoreText.innerHTML = "Score: " + score;
+      coinText.innerHTML = "Coins: " + stageCoins + "/" + level.coinsNeeded;
+      lifeText.innerHTML = "Lives: " + lives;
+      stageText.innerHTML = "Stage " + stage + ": " + level.name;
+
+      if (hasKey === true) {
+        keyText.innerHTML = "Key: Yes";
+      } else {
+        keyText.innerHTML = "Key: No";
+      }
+    }
+
+    function winGame() {
+      gameRunning = false;
+      clearInterval(gameLoop);
+
+      messageTitle.innerHTML = "Final Treasure Found!";
+      messageText.innerHTML =
+        "Congratulations! You escaped all the shadow monsters and opened the final treasure chest.<br><br>" +
+        "Final Score: " + score + "<br>" +
+        "Total Coins Collected: " + totalCoins + "<br>" +
+        "Stages Completed: " + levels.length;
+
+      messagePanel.classList.remove("hidden");
+    }
+
+    function endGame() {
+      gameRunning = false;
+      clearInterval(gameLoop);
+
+      messageTitle.innerHTML = "Adventure Failed";
+      messageText.innerHTML =
+        "The shadow monsters stopped the explorer before the final treasure.<br><br>" +
+        "Final Score: " + score + "<br>" +
+        "Total Coins Collected: " + totalCoins + "<br>" +
+        "Stage Reached: " + stage;
+
+      messagePanel.classList.remove("hidden");
+    }
+
+    updateHud();
+  </script>
+
+</body>
+</html>

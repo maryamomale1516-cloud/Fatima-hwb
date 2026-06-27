@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Sky Hopper: Cloud Escape</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom, #0f172a, #020617);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      overflow: hidden;
+    }
+
+    .wrapper {
+      width: 95%;
+      max-width: 760px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      color: #38bdf8;
+      font-size: 34px;
+      text-shadow: 0 0 18px rgba(56, 189, 248, 0.8);
+    }
+
+    .subtitle {
+      margin: 0 0 14px;
+      color: #cbd5e1;
+      font-size: 15px;
+    }
+
+    .game-area {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      overflow: hidden;
+      border: 4px solid #38bdf8;
+      border-radius: 24px;
+      box-shadow:
+        0 0 28px rgba(56, 189, 248, 0.55),
+        inset 0 0 40px rgba(15, 23, 42, 0.18);
+      cursor: pointer;
+      transition: background 0.5s ease;
+    }
+
+    .stage-1 {
+      background: linear-gradient(to bottom, #38bdf8 0%, #7dd3fc 45%, #dbeafe 100%);
+    }
+
+    .stage-2 {
+      background: linear-gradient(to bottom, #0ea5e9 0%, #bae6fd 45%, #e0f2fe 100%);
+    }
+
+    .stage-3 {
+      background: linear-gradient(to bottom, #475569 0%, #64748b 45%, #cbd5e1 100%);
+    }
+
+    .stage-4 {
+      background: linear-gradient(to bottom, #111827 0%, #1e1b4b 50%, #312e81 100%);
+    }
+
+    .stage-5 {
+      background: linear-gradient(to bottom, #581c87 0%, #7e22ce 45%, #fef3c7 100%);
+    }
+
+    .sky-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(255,255,255,0.8) 0 18px, transparent 19px),
+        radial-gradient(circle at 75% 20%, rgba(255,255,255,0.7) 0 22px, transparent 23px),
+        radial-gradient(circle at 45% 35%, rgba(255,255,255,0.55) 0 15px, transparent 16px);
+      opacity: 0.8;
+    }
+
+    .cloud {
+      position: absolute;
+      width: 120px;
+      height: 38px;
+      background: white;
+      border-radius: 999px;
+      opacity: 0.75;
+      animation: cloudMove 10s linear infinite;
+    }
+
+    .cloud::before {
+      content: "";
+      position: absolute;
+      left: 25px;
+      top: -18px;
+      width: 46px;
+      height: 46px;
+      background: white;
+      border-radius: 50%;
+    }
+
+    .cloud::after {
+      content: "";
+      position: absolute;
+      right: 20px;
+      top: -12px;
+      width: 38px;
+      height: 38px;
+      background: white;
+      border-radius: 50%;
+    }
+
+    .cloud1 {
+      top: 90px;
+      left: 120px;
+      animation-duration: 13s;
+    }
+
+    .cloud2 {
+      top: 210px;
+      left: 520px;
+      animation-duration: 16s;
+    }
+
+    .cloud3 {
+      top: 350px;
+      left: 300px;
+      animation-duration: 18s;
+    }
+
+    @keyframes cloudMove {
+      from {
+        transform: translateX(760px);
+      }
+      to {
+        transform: translateX(-900px);
+      }
+    }
+
+    .hud {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .hud span {
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid rgba(255,255,255,0.75);
+      padding: 8px 13px;
+      border-radius: 999px;
+      box-shadow: 0 0 12px rgba(255,255,255,0.25);
+    }
+
+    .bird {
+      position: absolute;
+      left: 120px;
+      top: 220px;
+      width: 54px;
+      height: 42px;
+      z-index: 20;
+      transition: transform 0.08s linear;
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.8));
+    }
+
+    .bird-body {
+      position: absolute;
+      left: 5px;
+      top: 5px;
+      width: 42px;
+      height: 32px;
+      background: linear-gradient(to bottom, #facc15, #f97316);
+      border-radius: 50% 45% 45% 50%;
+      border: 3px solid #92400e;
+    }
+
+    .bird-wing {
+      position: absolute;
+      left: 9px;
+      top: 18px;
+      width: 25px;
+      height: 18px;
+      background: #fde047;
+      border: 3px solid #92400e;
+      border-radius: 50%;
+      transform-origin: right center;
+      animation: wingFlap 0.25s infinite alternate;
+    }
+
+    @keyframes wingFlap {
+      from {
+        transform: rotate(20deg);
+      }
+      to {
+        transform: rotate(-35deg);
+      }
+    }
+
+    .bird-eye {
+      position: absolute;
+      right: 9px;
+      top: 12px;
+      width: 8px;
+      height: 8px;
+      background: #111827;
+      border-radius: 50%;
+      z-index: 4;
+    }
+
+    .bird-beak {
+      position: absolute;
+      right: -7px;
+      top: 17px;
+      width: 0;
+      height: 0;
+      border-left: 14px solid #fb923c;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+      z-index: 3;
+    }
+
+    .pipe {
+      position: absolute;
+      width: 75px;
+      background: linear-gradient(to right, #16a34a, #22c55e, #15803d);
+      border: 4px solid #166534;
+      box-shadow: inset 0 0 12px rgba(255,255,255,0.2);
+      z-index: 15;
+    }
+
+    .pipe::before {
+      content: "";
+      position: absolute;
+      left: -10px;
+      width: 95px;
+      height: 28px;
+      background: linear-gradient(to right, #15803d, #4ade80, #15803d);
+      border: 4px solid #166534;
+      border-radius: 10px;
+    }
+
+    .pipe-top::before {
+      bottom: -20px;
+    }
+
+    .pipe-bottom::before {
+      top: -20px;
+    }
+
+    .ground {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 200%;
+      height: 70px;
+      background:
+        linear-gradient(to bottom, #22c55e 0%, #16a34a 25%, #92400e 26%, #78350f 100%);
+      border-top: 4px solid #15803d;
+      z-index: 18;
+      animation: groundMove 1.2s linear infinite;
+    }
+
+    .ground::before {
+      content: "";
+      position: absolute;
+      inset: 26px 0 0;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255,255,255,0.12) 0,
+          rgba(255,255,255,0.12) 24px,
+          transparent 24px,
+          transparent 48px
+        );
+    }
+
+    @keyframes groundMove {
+      from {
+        transform: translateX(0);
+      }
+      to {
+        transform: translateX(-60px);
+      }
+    }
+
+    .panel {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 25px;
+    }
+
+    .panel-box {
+      max-width: 560px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 3px solid #38bdf8;
+      border-radius: 22px;
+      padding: 34px;
+      box-shadow: 0 0 26px rgba(56, 189, 248, 0.55);
+    }
+
+    .panel-box h2 {
+      margin-top: 0;
+      font-size: 32px;
+      color: #38bdf8;
+    }
+
+    .panel-box p {
+      color: #e2e8f0;
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+    .btn {
+      margin-top: 14px;
+      border: none;
+      padding: 14px 26px;
+      border-radius: 999px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
+    }
+
+    .btn:hover {
+      background: #7dd3fc;
+    }
+
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .control-btn {
+      width: 145px;
+      border: 2px solid #38bdf8;
+      background: #0f172a;
+      color: #e0f2fe;
+      border-radius: 15px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+
+    .control-btn:hover {
+      background: #1e293b;
+    }
+
+    .note {
+      margin-top: 10px;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 24px;
+      }
+
+      .game-area {
+        height: 470px;
+      }
+
+      .hud {
+        font-size: 12px;
+        flex-wrap: wrap;
+      }
+
+      .hud span {
+        padding: 6px 8px;
+      }
+
+      .panel-box {
+        padding: 24px 18px;
+      }
+
+      .panel-box h2 {
+        font-size: 24px;
+      }
+
+      .control-btn {
+        width: 120px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="wrapper">
+    <h1>Sky Hopper: Cloud Escape</h1>
+    <p class="subtitle">Tap, click, or press Space to fly through the sky gates.</p>
+
+    <div class="game-area stage-1" id="gameArea" onclick="flap()">
+      <div class="sky-bg"></div>
+
+      <div class="cloud cloud1"></div>
+      <div class="cloud cloud2"></div>
+      <div class="cloud cloud3"></div>
+
+      <div class="hud">
+        <span id="scoreText">Score: 0</span>
+        <span id="bestText">Best: 0</span>
+        <span id="levelText">Level: 1</span>
+        <span id="stageText">Stage: Sunny Sky</span>
+      </div>
+
+      <div class="bird" id="bird">
+        <div class="bird-wing"></div>
+        <div class="bird-body"></div>
+        <div class="bird-eye"></div>
+        <div class="bird-beak"></div>
+      </div>
+
+      <div class="ground"></div>
+
+      <div class="panel" id="startPanel">
+        <div class="panel-box">
+          <h2>Sky Hopper Mission</h2>
+          <p>
+            Help the little sky hopper fly through the cloud gates.
+            Avoid the green towers and the ground. Each gate you pass gives you one point.
+          </p>
+          <p>
+            This version has 5 stages. Stage 1 is easier for beginners.
+          </p>
+          <p>
+            Press <b>Space</b>, click the game area, or tap the <b>Flap</b> button to fly.
+          </p>
+          <button class="btn" onclick="startGame(event)">Start Game</button>
+        </div>
+      </div>
+
+      <div class="panel hidden" id="messagePanel">
+        <div class="panel-box">
+          <h2 id="messageTitle">Game Over</h2>
+          <p id="messageText">You crashed.</p>
+          <button class="btn" onclick="restartGame(event)">Play Again</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="control-btn" onclick="flap()">Flap</button>
+      <button class="control-btn" onclick="restartGame(event)">Restart</button>
+    </div>
+
+    <div class="note">
+      Keyboard: Space to flap. Mouse: Click game area. Mobile: Tap Flap.
+    </div>
+  </div>
+
+  <script>
+    let gameArea = document.getElementById("gameArea");
+    let bird = document.getElementById("bird");
+
+    let scoreText = document.getElementById("scoreText");
+    let bestText = document.getElementById("bestText");
+    let levelText = document.getElementById("levelText");
+    let stageText = document.getElementById("stageText");
+
+    let startPanel = document.getElementById("startPanel");
+    let messagePanel = document.getElementById("messagePanel");
+    let messageTitle = document.getElementById("messageTitle");
+    let messageText = document.getElementById("messageText");
+
+    let birdY = 220;
+    let velocity = 0;
+    let gravity = 0.42;
+    let flapPower = -8.2;
+
+    let score = 0;
+    let bestScore = 0;
+    let level = 1;
+    let stage = 1;
+
+    let gameRunning = false;
+
+    /*
+      These values make the first stage easier for kids.
+      pipeSpeed controls how fast the pipes move.
+      pipeGap controls the size of the space between top and bottom pipes.
+    */
+    let pipeSpeed = 2.6;
+    let pipeGap = 210;
+
+    let gameLoop;
+    let pipeTimer;
+
+    let finalScore = 45;
+
+    function startGame(event) {
+      if (event) {
+        event.stopPropagation();
+      }
+
+      birdY = 220;
+      velocity = 0;
+      score = 0;
+      level = 1;
+      stage = 1;
+
+      pipeSpeed = 2.6;
+      pipeGap = 210;
+      gameRunning = true;
+
+      bird.style.top = birdY + "px";
+
+      startPanel.classList.add("hidden");
+      messagePanel.classList.add("hidden");
+
+      clearPipes();
+      changeStage();
+      updateHud();
+
+      clearInterval(gameLoop);
+      clearInterval(pipeTimer);
+
+      gameLoop = setInterval(updateGame, 20);
+      pipeTimer = setInterval(createPipePair, 1800);
+    }
+
+    function restartGame(event) {
+      if (event) {
+        event.stopPropagation();
+      }
+
+      clearInterval(gameLoop);
+      clearInterval(pipeTimer);
+      clearPipes();
+      startGame(event);
+    }
+
+    function flap() {
+      if (gameRunning === false) {
+        return;
+      }
+
+      velocity = flapPower;
+    }
+
+    document.addEventListener("keydown", function(event) {
+      if (event.code === "Space") {
+        event.preventDefault();
+
+        if (gameRunning === false && !startPanel.classList.contains("hidden")) {
+          startGame(event);
+        } else {
+          flap();
+        }
+      }
+    });
+
+    function updateGame() {
+      if (gameRunning === false) {
+        return;
+      }
+
+      velocity = velocity + gravity;
+      birdY = birdY + velocity;
+
+      bird.style.top = birdY + "px";
+
+      if (velocity < 0) {
+        bird.style.transform = "rotate(-18deg)";
+      } else {
+        bird.style.transform = "rotate(18deg)";
+      }
+
+      checkGroundAndSky();
+      checkPipeCollision();
+    }
+
+    function checkGroundAndSky() {
+      if (birdY < 0) {
+        birdY = 0;
+        velocity = 0;
+      }
+
+      if (birdY > gameArea.clientHeight - 110) {
+        endGame();
+      }
+    }
+
+    function createPipePair() {
+      if (gameRunning === false) {
+        return;
+      }
+
+      let minTopHeight = 60;
+      let maxTopHeight = gameArea.clientHeight - pipeGap - 150;
+
+      if (maxTopHeight < minTopHeight) {
+        maxTopHeight = minTopHeight + 10;
+      }
+
+      let topHeight = Math.floor(Math.random() * (maxTopHeight - minTopHeight)) + minTopHeight;
+      let bottomHeight = gameArea.clientHeight - topHeight - pipeGap - 70;
+
+      let pipeX = gameArea.clientWidth + 30;
+
+      let topPipe = document.createElement("div");
+      topPipe.classList.add("pipe", "pipe-top");
+      topPipe.style.left = pipeX + "px";
+      topPipe.style.top = "0px";
+      topPipe.style.height = topHeight + "px";
+
+      let bottomPipe = document.createElement("div");
+      bottomPipe.classList.add("pipe", "pipe-bottom");
+      bottomPipe.style.left = pipeX + "px";
+      bottomPipe.style.bottom = "70px";
+      bottomPipe.style.height = bottomHeight + "px";
+
+      topPipe.dataset.passed = "false";
+
+      gameArea.appendChild(topPipe);
+      gameArea.appendChild(bottomPipe);
+
+      let movePipe = setInterval(function() {
+        if (gameRunning === false) {
+          clearInterval(movePipe);
+          topPipe.remove();
+          bottomPipe.remove();
+          return;
+        }
+
+        pipeX = pipeX - pipeSpeed;
+
+        topPipe.style.left = pipeX + "px";
+        bottomPipe.style.left = pipeX + "px";
+
+        if (pipeX + 75 < 120 && topPipe.dataset.passed === "false") {
+          topPipe.dataset.passed = "true";
+          score = score + 1;
+
+          if (score > bestScore) {
+            bestScore = score;
+          }
+
+          increaseStage();
+          updateHud();
+
+          if (score >= finalScore) {
+            winGame();
+          }
+        }
+
+        if (pipeX < -100) {
+          clearInterval(movePipe);
+          topPipe.remove();
+          bottomPipe.remove();
+        }
+      }, 20);
+    }
+
+    function increaseStage() {
+      if (score >= 0 && score < 8) {
+        stage = 1;
+        level = 1;
+        pipeSpeed = 2.6;
+        pipeGap = 210;
+      } else if (score >= 8 && score < 16) {
+        stage = 2;
+        level = 2;
+        pipeSpeed = 3;
+        pipeGap = 195;
+      } else if (score >= 16 && score < 26) {
+        stage = 3;
+        level = 3;
+        pipeSpeed = 3.4;
+        pipeGap = 180;
+      } else if (score >= 26 && score < 36) {
+        stage = 4;
+        level = 4;
+        pipeSpeed = 3.8;
+        pipeGap = 165;
+      } else if (score >= 36) {
+        stage = 5;
+        level = 5;
+        pipeSpeed = 4.2;
+        pipeGap = 150;
+      }
+
+      changeStage();
+    }
+
+    function changeStage() {
+      gameArea.classList.remove("stage-1");
+      gameArea.classList.remove("stage-2");
+      gameArea.classList.remove("stage-3");
+      gameArea.classList.remove("stage-4");
+      gameArea.classList.remove("stage-5");
+
+      if (stage === 1) {
+        gameArea.classList.add("stage-1");
+      }
+
+      if (stage === 2) {
+        gameArea.classList.add("stage-2");
+      }
+
+      if (stage === 3) {
+        gameArea.classList.add("stage-3");
+      }
+
+      if (stage === 4) {
+        gameArea.classList.add("stage-4");
+      }
+
+      if (stage === 5) {
+        gameArea.classList.add("stage-5");
+      }
+    }
+
+    function getStageName() {
+      if (stage === 1) {
+        return "Sunny Sky";
+      }
+
+      if (stage === 2) {
+        return "Windy Clouds";
+      }
+
+      if (stage === 3) {
+        return "Storm Gate";
+      }
+
+      if (stage === 4) {
+        return "Night Flight";
+      }
+
+      if (stage === 5) {
+        return "Final Sky Castle";
+      }
+    }
+
+    function checkPipeCollision() {
+      let pipes = document.querySelectorAll(".pipe");
+
+      pipes.forEach(function(pipe) {
+        if (isColliding(bird, pipe)) {
+          endGame();
+        }
+      });
+    }
+
+    function isColliding(a, b) {
+      let boxA = a.getBoundingClientRect();
+      let boxB = b.getBoundingClientRect();
+
+      return (
+        boxA.left < boxB.right &&
+        boxA.right > boxB.left &&
+        boxA.top < boxB.bottom &&
+        boxA.bottom > boxB.top
+      );
+    }
+
+    function updateHud() {
+      scoreText.innerHTML = "Score: " + score;
+      bestText.innerHTML = "Best: " + bestScore;
+      levelText.innerHTML = "Level: " + level;
+      stageText.innerHTML = "Stage: " + getStageName();
+    }
+
+    function endGame() {
+      if (gameRunning === false) {
+        return;
+      }
+
+      gameRunning = false;
+
+      clearInterval(gameLoop);
+      clearInterval(pipeTimer);
+
+      messageTitle.innerHTML = "Game Over";
+      messageText.innerHTML =
+        "Your sky hopper crashed.<br><br>" +
+        "Score: " + score + "<br>" +
+        "Best Score: " + bestScore + "<br>" +
+        "Level Reached: " + level + "<br>" +
+        "Stage Reached: " + getStageName();
+
+      messagePanel.classList.remove("hidden");
+    }
+
+    function winGame() {
+      if (gameRunning === false) {
+        return;
+      }
+
+      gameRunning = false;
+
+      clearInterval(gameLoop);
+      clearInterval(pipeTimer);
+
+      messageTitle.innerHTML = "Mission Complete!";
+      messageText.innerHTML =
+        "Congratulations! You completed all 5 stages of Sky Hopper: Cloud Escape.<br><br>" +
+        "Final Score: " + score + "<br>" +
+        "Best Score: " + bestScore + "<br>" +
+        "Final Stage: " + getStageName();
+
+      messagePanel.classList.remove("hidden");
+    }
+
+    function clearPipes() {
+      let pipes = document.querySelectorAll(".pipe");
+
+      pipes.forEach(function(pipe) {
+        pipe.remove();
+      });
+    }
+
+    updateHud();
+  </script>
+
+</body>
+</html>
+

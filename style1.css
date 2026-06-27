@@ -1,0 +1,277 @@
+.card{
+    background-color: lightgreen;
+    padding: 20px;
+    border: 1px solid green;
+}
+
+body {
+    background-color: lightblue;
+    font-family: Arial;
+}
+
+#main title {
+    color: purple;
+    text-align: center;
+    font-size: 40px;
+}
+
+.profile-card{
+    background-color: white;
+    width: 300px;
+    padding: 20px;
+    margin: 30px auto;
+    border: 20px solid purple;
+    border-radius: 10px;
+}
+
+.special-text{
+    color: green;
+    font-weight: bold;
+}
+
+button{
+    background-color: purple;
+    color: white;
+    padding: 10px;
+    border: none;
+}
+
+button:hover{
+    background-color: orange;
+}
+
+.hero-button{
+    background-color: #6c5ce7;
+    color: white;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 50px;
+    font-size: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.hero-button:hover{
+    background-color: #a29bfe;
+    transform: translateY(-10px);
+    box-shadow: 0px 10px 20px rgba(red, green, blue, alpha);
+}
+
+.neon-text{
+    font-family: 'Courier New', Courier, monospace;
+    background-color: #2d3436;
+    color: #55efc4;
+    text-align: center;
+    padding: 40px;
+     
+    text-shadow: 0 0 5px #fff, 0 0 10px #55efc4, 0 0 20px #55efc4;
+}
+
+/* 1. FLEXBOX:Centers the card on the whole screen */
+    .card-container{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 300px;
+    background-color: #dfe6e9;
+}
+
+/* 2. THE BOX MODEL:Border,padding and margin */
+    .profile-card{
+        background:white;
+        padding: 20px; 
+        border:4px solid #00cec9;
+        border-radius: 20px;
+        text-align: center;
+        width: 200px;
+    }
+
+/* 3. SHAPE MAGIC: Making a circle */
+    .avatar{
+    width: 60px;
+    height: 60px;
+    background-color: #fab1a0;;
+    border-radius: 50%;  /* This turns a square into a circle! */
+    margin: 0 auto 10px auto;  /* Centers the circle inside the card */
+    }
+
+    .cool-img{
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;/* Makes it a perfect circle */
+        border: 5px solid #ee5253;
+     
+
+    /* This is the magic! It makes sure the image fills the circle 
+     without getting stretched out of shape. */
+     object-fit: cover;
+
+     filter: grayscale(50%); 
+     /* Makes the photo look a bit vintage */
+     transition: 0.5s;
+    }
+
+    .cool-img:hover{
+        filter: grayscale(0%);/* Brings the color back when you hover! */
+        transform: rotate(360deg);/* Tilts the photo slightly */
+    }
+
+    .grid-container{
+        display: grid;
+        /* Creates 3 columes: side menu (100px), middle (auto), and right (100px) */
+        grid-template-columns: 100px auto;
+        grid-template-rows: 50px 200px 50px;
+        gap: 10px;
+        /* Space between the grid boxes */
+    }
+
+    .item{
+        background: #54a0ff;
+        color: white;
+        padding: 10px;
+        text-align: center;
+    }
+
+    /* Telling the header to span across BOTH columns */
+    header{
+        grid-column:span 2;
+        background-color: #2e86de;
+    }
+
+    /* Telling the footer to span across BOTH columns */
+    footer{
+        grid-column:span 2;
+        background-color: #222f3e;
+    }
+
+    .container{
+        display:grid;
+        /* We define 3 columns and 3 rows */
+        grid-template-columns: 150px 1fr 150px;
+        grid-template-rows: 80px 1fr 60px;
+        
+        /* This is our map! */
+        grid-template-areas: 
+        "head head head"
+        "menu body info"
+        "foot foot foot";
+
+        height: 100vh; /* Make the layout fill the whole screen height */
+        gap: 10px;  /* Add a little space between the boxes */
+    }
+
+        /* Now we tell each part which "area" it belongs to */
+        header { grid-area: head; background-color: #ff7675; }
+        nav    { grid-area: menu; background-color: #74b9ff; }
+        main   { grid-area: body; background-color: #dfe6e9; }
+        aside  { grid-area: info; background-color: #55efc4; }
+        footer { grid-area: foot; background-color: #636e72; color: white; }
+
+        /* Just some styling to make the text look nice */
+       header, nav, main, aside, footer {
+       display: flex;
+       justify-content: center;
+       align-items: center;
+       font-family: sans-serif;
+       font-weight: bold;
+       }
+
+/* THE LAYOUT (RECAP)*/
+.grid-parent{
+     display: grid;
+    grid-template-columns: 220px 1fr 200px;
+        grid-template-rows: 120px 1fr 80px;
+     grid-template-areas: 
+        "header header header"
+        "nav main sidebar"
+        "footer footer footer";
+        gap: 10px;
+        height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+/* THE HEADER */
+.top-bar{
+    grid-area: header;
+    background: linear-gradient(to right #d4af37,#f1c40f);
+    text-align:center;
+    padding: 10px;
+    }
+
+/* THE MENU (NAV) */
+.hero-list{
+    grid-area: nav;
+    background-color: #2d3436;
+    color: white;
+    padding: 20px;
+} 
+.hero-list ul{ list-style: none;padding: 0;}
+.hero-list li{margin: 15px 0;}
+.hero-list a{
+    color: #fab1a0;
+    text-decoration: none;
+    font-size: 18px;
+    transition: 0.3s;
+}
+
+.hero-list a:hover{color: white; padding-left: 10px;}
+
+/* THE MAIN CONTENT */
+.content{
+    grid-area: main;
+    background: white;
+    padding: 30px;
+    text-align: center;
+}
+
+.profile-pic{
+    border-radius: 50%;
+    border: 5px solid #2d3436;
+    box-shadow: 0 10px 20px rgba(0,0,0,2);
+}
+
+.power-btn{
+    background: #ff7675;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* THE SIDEBAR (ASIDE) */
+.stats-box{
+    grid-area: sidebar;
+    background: #636e72;
+    color: white;
+    padding: 15px;
+}
+
+.stat-bar{
+    background-color: #2d3436;
+    margin: 10px 0;
+    padding: 5px;
+    border-left: 5px solid #55efc4;
+}
+
+/* THE FUN PART: ANIMATION */
+@keyframes blink{
+    0% { opacity: 1;}
+    50% { opacity: 0.3;}
+    100% { opacity: 1;}
+}
+
+.status{
+    color: #55efc4;
+    font-weight: bold;
+    animation: blink 1s infinite;
+}
+
+/* THE FOOTER */
+.bottom-bar{
+    grid-area: footer;
+    background: #2d3436;
+    color: #b2bec3;
+    text-align: center;
+    padding: 15px;
+}

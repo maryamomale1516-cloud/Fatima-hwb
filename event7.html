@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age Checker Event</title>
+</head>
+<body>
+    
+    <h1>Age Checker</h1>
+
+    <p id="result">You results will show here.</p>
+
+    <button onclick="checkAge()">Check My Age</button>
+
+    <script>
+        function checkAge(){
+            let age = Number(prompt("How old are you?"));
+
+            if (age >= 10){
+                document.getElementById("result").innerHTML = "You are ready for the challange!";
+            }else{
+                document.getElementById("result").innerHTML = "Keep learning. You are doing well";
+            }
+        }
+    </script>
+    
+</body>
+</html>

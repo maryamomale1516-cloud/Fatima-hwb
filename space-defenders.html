@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Space Defender: JavaScript Mission</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at top, #312e81 0%, #020617 55%, #000 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .wrapper {
+      width: 95%;
+      max-width: 920px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      color: #a78bfa;
+      font-size: 34px;
+      text-shadow: 0 0 18px rgba(167, 139, 250, 0.8);
+    }
+
+    .subtitle {
+      margin: 0 0 15px;
+      color: #cbd5e1;
+      font-size: 15px;
+    }
+
+    .game-area {
+      position: relative;
+      width: 100%;
+      height: 500px;
+      overflow: hidden;
+      border: 3px solid #a78bfa;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(96, 165, 250, 0.25), transparent 18%),
+        radial-gradient(circle at 80% 10%, rgba(244, 114, 182, 0.2), transparent 15%),
+        linear-gradient(to bottom, #020617 0%, #111827 60%, #000 100%);
+      box-shadow:
+        0 0 28px rgba(167, 139, 250, 0.55),
+        inset 0 0 40px rgba(2, 6, 23, 0.95);
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(#fff 1px, transparent 1px),
+        radial-gradient(#93c5fd 1px, transparent 1px);
+      background-size: 40px 40px, 75px 75px;
+      background-position: 0 0, 20px 25px;
+      animation: moveStars 5s linear infinite;
+      opacity: 0.6;
+    }
+
+    @keyframes moveStars {
+      from {
+        transform: translateY(0);
+      }
+      to {
+        transform: translateY(80px);
+      }
+    }
+
+    .hud {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 30;
+      font-weight: bold;
+      font-size: 15px;
+      gap: 8px;
+    }
+
+    .hud span {
+      background: rgba(2, 6, 23, 0.8);
+      border: 1px solid rgba(167, 139, 250, 0.6);
+      padding: 8px 12px;
+      border-radius: 999px;
+      box-shadow: 0 0 12px rgba(167, 139, 250, 0.25);
+    }
+
+    .player {
+      position: absolute;
+      bottom: 25px;
+      left: 430px;
+      width: 58px;
+      height: 70px;
+      z-index: 20;
+      filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.9));
+    }
+
+    .ship-body {
+      position: absolute;
+      left: 14px;
+      top: 0;
+      width: 30px;
+      height: 62px;
+      background: linear-gradient(to bottom, #22d3ee, #2563eb);
+      clip-path: polygon(50% 0%, 100% 75%, 50% 100%, 0% 75%);
+    }
+
+    .ship-left {
+      position: absolute;
+      left: 0;
+      top: 28px;
+      width: 25px;
+      height: 35px;
+      background: linear-gradient(to bottom, #818cf8, #3730a3);
+      clip-path: polygon(100% 0%, 100% 100%, 0% 80%);
+    }
+
+    .ship-right {
+      position: absolute;
+      right: 0;
+      top: 28px;
+      width: 25px;
+      height: 35px;
+      background: linear-gradient(to bottom, #818cf8, #3730a3);
+      clip-path: polygon(0% 0%, 100% 80%, 0% 100%);
+    }
+
+    .ship-fire {
+      position: absolute;
+      left: 22px;
+      bottom: -15px;
+      width: 15px;
+      height: 28px;
+      background: linear-gradient(to bottom, #facc15, #f97316, transparent);
+      border-radius: 50%;
+      animation: firePulse 0.18s infinite alternate;
+    }
+
+    @keyframes firePulse {
+      from {
+        transform: scaleY(0.8);
+        opacity: 0.7;
+      }
+      to {
+        transform: scaleY(1.2);
+        opacity: 1;
+      }
+    }
+
+    .name-label {
+      position: absolute;
+      top: -26px;
+      left: -20px;
+      width: 100px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #e0f2fe;
+      text-shadow: 0 0 8px #38bdf8;
+    }
+
+    .laser {
+      position: absolute;
+      width: 6px;
+      height: 28px;
+      background: #22d3ee;
+      border-radius: 999px;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 1);
+      z-index: 18;
+    }
+
+    .enemy {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      background: radial-gradient(circle at 30% 30%, #fca5a5, #ef4444 45%, #7f1d1d 100%);
+      border-radius: 50%;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.85);
+      z-index: 16;
+    }
+
+    .enemy::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 255, 255, 0.35);
+    }
+
+    .enemy::after {
+      content: "BUG";
+      position: absolute;
+      top: 17px;
+      left: 10px;
+      font-size: 10px;
+      font-weight: bold;
+      color: white;
+    }
+
+    .power {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      background: radial-gradient(circle, #bbf7d0, #22c55e 60%, #166534);
+      border-radius: 50%;
+      z-index: 16;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.9);
+    }
+
+    .power::after {
+      content: "+";
+      font-size: 28px;
+      font-weight: bold;
+      color: white;
+      line-height: 34px;
+    }
+
+    .panel {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 25px;
+    }
+
+    .panel-box {
+      max-width: 670px;
+      padding: 35px;
+      border-radius: 22px;
+      background: rgba(15, 23, 42, 0.97);
+      border: 2px solid rgba(167, 139, 250, 0.8);
+      box-shadow: 0 0 32px rgba(167, 139, 250, 0.5);
+    }
+
+    .panel-box h2 {
+      color: #a78bfa;
+      font-size: 32px;
+      margin-top: 0;
+    }
+
+    .panel-box p {
+      color: #cbd5e1;
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+    .choose-title {
+      margin-top: 18px;
+      margin-bottom: 10px;
+      color: #e0f2fe;
+      font-weight: bold;
+    }
+
+    .ship-select {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .ship-card {
+      width: 150px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(167, 139, 250, 0.65);
+      background: rgba(30, 41, 59, 0.85);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .ship-card:hover,
+    .ship-card.active {
+      transform: translateY(-4px);
+      background: rgba(79, 70, 229, 0.55);
+      box-shadow: 0 0 18px rgba(167, 139, 250, 0.6);
+    }
+
+    .ship-preview {
+      width: 45px;
+      height: 45px;
+      margin: 0 auto 8px;
+      clip-path: polygon(50% 0%, 100% 78%, 50% 100%, 0% 78%);
+    }
+
+    .ahmad-preview {
+      background: linear-gradient(to bottom, #22d3ee, #2563eb);
+    }
+
+    .fatima-preview {
+      background: linear-gradient(to bottom, #fb7185, #be123c);
+    }
+
+    .eniola-preview {
+      background: linear-gradient(to bottom, #4ade80, #15803d);
+    }
+
+    .ship-card strong {
+      display: block;
+      color: white;
+      margin-top: 5px;
+    }
+
+    .ship-card small {
+      color: #cbd5e1;
+    }
+
+    .btn {
+      border: none;
+      padding: 14px 26px;
+      border-radius: 999px;
+      background: #a78bfa;
+      color: #020617;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(167, 139, 250, 0.7);
+      margin-top: 18px;
+    }
+
+    .btn:hover {
+      background: #c4b5fd;
+    }
+
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .control-btn {
+      width: 130px;
+      border: 1px solid rgba(167, 139, 250, 0.75);
+      background: rgba(15, 23, 42, 0.95);
+      color: #ede9fe;
+      border-radius: 14px;
+      padding: 13px;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(167, 139, 250, 0.25);
+    }
+
+    .control-btn:hover {
+      background: rgba(167, 139, 250, 0.22);
+    }
+
+    .note {
+      margin-top: 10px;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 24px;
+      }
+
+      .game-area {
+        height: 470px;
+      }
+
+      .hud {
+        font-size: 11px;
+        flex-wrap: wrap;
+      }
+
+      .hud span {
+        padding: 6px 7px;
+      }
+
+      .panel-box {
+        padding: 22px 16px;
+      }
+
+      .panel-box h2 {
+        font-size: 24px;
+      }
+
+      .ship-card {
+        width: 120px;
+        padding: 10px;
+      }
+
+      .control-btn {
+        width: 105px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="wrapper">
+    <h1>Space Defender: JavaScript Mission</h1>
+    <p class="subtitle">Choose your pilot, defend the coding galaxy, and defeat the cyber bugs.</p>
+
+    <div class="game-area" id="gameArea">
+      <div class="stars"></div>
+
+      <div class="hud">
+        <span id="pilotText">Pilot: Ahmad</span>
+        <span id="scoreText">Score: 0</span>
+        <span id="levelText">Level: 1</span>
+        <span id="lifeText">Lives: 3</span>
+        <span id="laserText">Lasers: Ready</span>
+      </div>
+
+      <div class="player" id="player">
+        <div class="name-label" id="playerNameLabel">Ahmad</div>
+        <div class="ship-left" id="shipLeft"></div>
+        <div class="ship-body" id="shipBody"></div>
+        <div class="ship-right" id="shipRight"></div>
+        <div class="ship-fire"></div>
+      </div>
+
+      <div class="panel" id="startPanel">
+        <div class="panel-box">
+          <h2>JavaScript Space Mission</h2>
+          <p>
+            Choose your pilot and spaceship. Cyber bugs are falling from space.
+            Move your ship, shoot lasers, collect power orbs, and defend the coding galaxy.
+          </p>
+
+          <div class="choose-title">Choose Your Pilot</div>
+
+          <div class="ship-select">
+            <div class="ship-card active" id="ahmadCard" onclick="choosePilot('Ahmad')">
+              <div class="ship-preview ahmad-preview"></div>
+              <strong>Ahmad</strong>
+              <small>Blue Cyber Ship</small>
+            </div>
+
+            <div class="ship-card" id="fatimaCard" onclick="choosePilot('Fatima')">
+              <div class="ship-preview fatima-preview"></div>
+              <strong>Fatima</strong>
+              <small>Rose Star Ship</small>
+            </div>
+
+            <div class="ship-card" id="eniolaCard" onclick="choosePilot('Eniola')">
+              <div class="ship-preview eniola-preview"></div>
+              <strong>Eniola</strong>
+              <small>Green Galaxy Ship</small>
+            </div>
+          </div>
+
+          <p>
+            Use <b>Left</b> and <b>Right</b> arrow keys to move. Press <b>Space</b> to shoot.
+          </p>
+
+          <button class="btn" onclick="startGame()">Start Mission</button>
+        </div>
+      </div>
+
+      <div class="panel hidden" id="messagePanel">
+        <div class="panel-box">
+          <h2 id="messageTitle">Mission Over</h2>
+          <p id="messageText">Your mission has ended.</p>
+          <button class="btn" onclick="restartGame()">Play Again</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="control-btn" onmousedown="moveLeftStart()" onmouseup="stopMove()" ontouchstart="moveLeftStart()" ontouchend="stopMove()">Left</button>
+      <button class="control-btn" onclick="shootLaser()">Shoot</button>
+      <button class="control-btn" onmousedown="moveRightStart()" onmouseup="stopMove()" ontouchstart="moveRightStart()" ontouchend="stopMove()">Right</button>
+      <button class="control-btn" onclick="restartGame()">Restart</button>
+    </div>
+
+    <div class="note">
+      Keyboard: Left/Right arrows to move, Space to shoot. Mobile: Use the buttons.
+    </div>
+  </div>
+
+  <script>
+    let gameArea = document.getElementById("gameArea");
+    let player = document.getElementById("player");
+
+    let pilotText = document.getElementById("pilotText");
+    let scoreText = document.getElementById("scoreText");
+    let levelText = document.getElementById("levelText");
+    let lifeText = document.getElementById("lifeText");
+    let laserText = document.getElementById("laserText");
+
+    let startPanel = document.getElementById("startPanel");
+    let messagePanel = document.getElementById("messagePanel");
+    let messageTitle = document.getElementById("messageTitle");
+    let messageText = document.getElementById("messageText");
+
+    let playerNameLabel = document.getElementById("playerNameLabel");
+    let shipBody = document.getElementById("shipBody");
+    let shipLeft = document.getElementById("shipLeft");
+    let shipRight = document.getElementById("shipRight");
+
+    let ahmadCard = document.getElementById("ahmadCard");
+    let fatimaCard = document.getElementById("fatimaCard");
+    let eniolaCard = document.getElementById("eniolaCard");
+
+    let selectedPilot = "Ahmad";
+
+    let score = 0;
+    let level = 1;
+    let lives = 3;
+
+    let playerLeft = 430;
+    let gameRunning = false;
+
+    /*
+      The enemy speed is reduced to make the game easier for kids.
+      The bug creation interval is also slower inside startGame().
+    */
+    let enemySpeed = 2.2;
+    let laserReady = true;
+
+    let enemyTimer;
+    let powerTimer;
+    let scoreTimer;
+    let moveTimer;
+
+    function choosePilot(name) {
+      selectedPilot = name;
+
+      ahmadCard.classList.remove("active");
+      fatimaCard.classList.remove("active");
+      eniolaCard.classList.remove("active");
+
+      if (name === "Ahmad") {
+        ahmadCard.classList.add("active");
+
+        shipBody.style.background = "linear-gradient(to bottom, #22d3ee, #2563eb)";
+        shipLeft.style.background = "linear-gradient(to bottom, #818cf8, #3730a3)";
+        shipRight.style.background = "linear-gradient(to bottom, #818cf8, #3730a3)";
+        player.style.filter = "drop-shadow(0 0 14px rgba(34, 211, 238, 0.9))";
+      }
+
+      if (name === "Fatima") {
+        fatimaCard.classList.add("active");
+
+        shipBody.style.background = "linear-gradient(to bottom, #fb7185, #be123c)";
+        shipLeft.style.background = "linear-gradient(to bottom, #f9a8d4, #be185d)";
+        shipRight.style.background = "linear-gradient(to bottom, #f9a8d4, #be185d)";
+        player.style.filter = "drop-shadow(0 0 14px rgba(251, 113, 133, 0.9))";
+      }
+
+      if (name === "Eniola") {
+        eniolaCard.classList.add("active");
+
+        shipBody.style.background = "linear-gradient(to bottom, #4ade80, #15803d)";
+        shipLeft.style.background = "linear-gradient(to bottom, #86efac, #166534)";
+        shipRight.style.background = "linear-gradient(to bottom, #86efac, #166534)";
+        player.style.filter = "drop-shadow(0 0 14px rgba(74, 222, 128, 0.9))";
+      }
+
+      playerNameLabel.innerHTML = selectedPilot;
+      pilotText.innerHTML = "Pilot: " + selectedPilot;
+    }
+
+    function startGame() {
+      score = 0;
+      level = 1;
+      lives = 3;
+      playerLeft = 430;
+      enemySpeed = 2.2;
+      laserReady = true;
+      gameRunning = true;
+
+      player.style.left = playerLeft + "px";
+
+      startPanel.classList.add("hidden");
+      messagePanel.classList.add("hidden");
+
+      clearItems();
+      updateScreen();
+
+      /*
+        This was 900 before.
+        It is now 1700, so fewer bugs drop at a time.
+      */
+      enemyTimer = setInterval(createEnemy, 1700);
+
+      powerTimer = setInterval(createPowerOrb, 8500);
+      scoreTimer = setInterval(addSurvivalScore, 500);
+    }
+
+    function restartGame() {
+      clearInterval(enemyTimer);
+      clearInterval(powerTimer);
+      clearInterval(scoreTimer);
+      clearInterval(moveTimer);
+
+      clearItems();
+      startGame();
+    }
+
+    function updateScreen() {
+      pilotText.innerHTML = "Pilot: " + selectedPilot;
+      scoreText.innerHTML = "Score: " + score;
+      levelText.innerHTML = "Level: " + level;
+      lifeText.innerHTML = "Lives: " + lives;
+
+      if (laserReady === true) {
+        laserText.innerHTML = "Lasers: Ready";
+      } else {
+        laserText.innerHTML = "Lasers: Charging";
+      }
+    }
+
+    function addSurvivalScore() {
+      if (gameRunning === false) {
+        return;
+      }
+
+      score = score + 1;
+
+      if (score >= 30 && level === 1) {
+        level = 2;
+        enemySpeed = 2.7;
+        alert("Level 2: Faster cyber bugs are coming!");
+      } else if (score >= 70 && level === 2) {
+        level = 3;
+        enemySpeed = 3.2;
+        alert("Level 3: Virus storm activated!");
+      } else if (score >= 120 && level === 3) {
+        level = 4;
+        enemySpeed = 3.7;
+        alert("Level 4: Galaxy defense mode!");
+      } else if (score >= 180 && level === 4) {
+        level = 5;
+        enemySpeed = 4.2;
+        alert("Final Level: Protect the coding galaxy!");
+      }
+
+      if (score >= 250) {
+        winGame();
+      }
+
+      updateScreen();
+    }
+
+    function moveLeftStart() {
+      if (gameRunning === false) {
+        return;
+      }
+
+      clearInterval(moveTimer);
+
+      moveTimer = setInterval(function () {
+        playerLeft = playerLeft - 8;
+
+        if (playerLeft < 10) {
+          playerLeft = 10;
+        }
+
+        player.style.left = playerLeft + "px";
+      }, 20);
+    }
+
+    function moveRightStart() {
+      if (gameRunning === false) {
+        return;
+      }
+
+      clearInterval(moveTimer);
+
+      moveTimer = setInterval(function () {
+        playerLeft = playerLeft + 8;
+
+        if (playerLeft > gameArea.clientWidth - 70) {
+          playerLeft = gameArea.clientWidth - 70;
+        }
+
+        player.style.left = playerLeft + "px";
+      }, 20);
+    }
+
+    function stopMove() {
+      clearInterval(moveTimer);
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowLeft") {
+        moveLeftStart();
+      }
+
+      if (event.key === "ArrowRight") {
+        moveRightStart();
+      }
+
+      if (event.code === "Space") {
+        shootLaser();
+      }
+    });
+
+    document.addEventListener("keyup", function (event) {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        stopMove();
+      }
+    });
+
+    function shootLaser() {
+      if (gameRunning === false) {
+        return;
+      }
+
+      if (laserReady === false) {
+        return;
+      }
+
+      laserReady = false;
+      updateScreen();
+
+      let laser = document.createElement("div");
+      laser.classList.add("laser");
+
+      let laserLeft = playerLeft + 27;
+      let laserBottom = 95;
+
+      laser.style.left = laserLeft + "px";
+      laser.style.bottom = laserBottom + "px";
+
+      gameArea.appendChild(laser);
+
+      let laserMove = setInterval(function () {
+        if (gameRunning === false) {
+          clearInterval(laserMove);
+          laser.remove();
+          return;
+        }
+
+        laserBottom = laserBottom + 12;
+        laser.style.bottom = laserBottom + "px";
+
+        let enemies = document.querySelectorAll(".enemy");
+
+        enemies.forEach(function (enemy) {
+          let laserBox = laser.getBoundingClientRect();
+          let enemyBox = enemy.getBoundingClientRect();
+
+          if (
+            laserBox.left < enemyBox.right &&
+            laserBox.right > enemyBox.left &&
+            laserBox.top < enemyBox.bottom &&
+            laserBox.bottom > enemyBox.top
+          ) {
+            enemy.remove();
+            laser.remove();
+            clearInterval(laserMove);
+
+            score = score + 10;
+            updateScreen();
+          }
+        });
+
+        if (laserBottom > gameArea.clientHeight) {
+          laser.remove();
+          clearInterval(laserMove);
+        }
+      }, 20);
+
+      setTimeout(function () {
+        laserReady = true;
+        updateScreen();
+      }, 350);
+    }
+
+    function createEnemy() {
+      if (gameRunning === false) {
+        return;
+      }
+
+      /*
+        Limit the number of bugs on screen.
+        This stops too many bugs from appearing at once.
+      */
+      let currentBugs = document.querySelectorAll(".enemy").length;
+
+      if (currentBugs >= 3) {
+        return;
+      }
+
+      let enemy = document.createElement("div");
+      enemy.classList.add("enemy");
+
+      let enemyLeft = Math.floor(Math.random() * (gameArea.clientWidth - 60)) + 10;
+      let enemyTop = -60;
+
+      enemy.style.left = enemyLeft + "px";
+      enemy.style.top = enemyTop + "px";
+
+      gameArea.appendChild(enemy);
+
+      let enemyMove = setInterval(function () {
+        if (gameRunning === false) {
+          clearInterval(enemyMove);
+          enemy.remove();
+          return;
+        }
+
+        enemyTop = enemyTop + enemySpeed;
+        enemy.style.top = enemyTop + "px";
+
+        let playerBox = player.getBoundingClientRect();
+        let enemyBox = enemy.getBoundingClientRect();
+
+        if (
+          playerBox.left < enemyBox.right &&
+          playerBox.right > enemyBox.left &&
+          playerBox.top < enemyBox.bottom &&
+          playerBox.bottom > enemyBox.top
+        ) {
+          enemy.remove();
+          clearInterval(enemyMove);
+          loseLife();
+        }
+
+        if (enemyTop > gameArea.clientHeight) {
+          enemy.remove();
+          clearInterval(enemyMove);
+          loseLife();
+        }
+      }, 20);
+    }
+
+    function createPowerOrb() {
+      if (gameRunning === false) {
+        return;
+      }
+
+      let power = document.createElement("div");
+      power.classList.add("power");
+
+      let powerLeft = Math.floor(Math.random() * (gameArea.clientWidth - 50)) + 10;
+      let powerTop = -40;
+
+      power.style.left = powerLeft + "px";
+      power.style.top = powerTop + "px";
+
+      gameArea.appendChild(power);
+
+      let powerMove = setInterval(function () {
+        if (gameRunning === false) {
+          clearInterval(powerMove);
+          power.remove();
+          return;
+        }
+
+        powerTop = powerTop + 3;
+        power.style.top = powerTop + "px";
+
+        let playerBox = player.getBoundingClientRect();
+        let powerBox = power.getBoundingClientRect();
+
+        if (
+          playerBox.left < powerBox.right &&
+          playerBox.right > powerBox.left &&
+          playerBox.top < powerBox.bottom &&
+          playerBox.bottom > powerBox.top
+        ) {
+          power.remove();
+          clearInterval(powerMove);
+
+          if (lives < 5) {
+            lives = lives + 1;
+          }
+
+          score = score + 20;
+          alert("Power Orb collected! Extra life added.");
+          updateScreen();
+        }
+
+        if (powerTop > gameArea.clientHeight) {
+          power.remove();
+          clearInterval(powerMove);
+        }
+      }, 20);
+    }
+
+    function loseLife() {
+      lives = lives - 1;
+      updateScreen();
+
+      if (lives <= 0) {
+        endGame();
+      }
+    }
+
+    function endGame() {
+      gameRunning = false;
+
+      clearInterval(enemyTimer);
+      clearInterval(powerTimer);
+      clearInterval(scoreTimer);
+      clearInterval(moveTimer);
+
+      messageTitle.innerHTML = "Mission Failed";
+      messageText.innerHTML =
+        selectedPilot + ", the cyber bugs reached the coding galaxy.<br><br>" +
+        "Final Score: " + score + "<br>" +
+        "Level Reached: " + level;
+
+      messagePanel.classList.remove("hidden");
+    }
+
+    function winGame() {
+      gameRunning = false;
+
+      clearInterval(enemyTimer);
+      clearInterval(powerTimer);
+      clearInterval(scoreTimer);
+      clearInterval(moveTimer);
+
+      messageTitle.innerHTML = "Galaxy Saved!";
+      messageText.innerHTML =
+        "Congratulations " + selectedPilot + "! You defended the coding galaxy and became a JavaScript Space Hero.<br><br>" +
+        "Final Score: " + score + "<br>" +
+        "Level Reached: " + level;
+
+      messagePanel.classList.remove("hidden");
+    }
+
+    function clearItems() {
+      let enemies = document.querySelectorAll(".enemy");
+      let lasers = document.querySelectorAll(".laser");
+      let powers = document.querySelectorAll(".power");
+
+      enemies.forEach(function (item) {
+        item.remove();
+      });
+
+      lasers.forEach(function (item) {
+        item.remove();
+      });
+
+      powers.forEach(function (item) {
+        item.remove();
+      });
+    }
+
+    choosePilot("Ahmad");
+  </script>
+
+</body>
+</html>

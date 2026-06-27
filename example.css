@@ -1,0 +1,180 @@
+/* 1. GLOBAL CSS (Foundation)
+These are the most important settings that affect your entire site. */
+
+/* Reset & Base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    background-color: #f5f7fa;
+    color: #333;
+}
+
+/* Container */
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: auto;
+}
+
+
+
+  /* 2. TOPBAR (Very Important for Contact/Info)   */
+
+.topbar {
+    background: #0d1b2a;
+    color: #fff;
+    padding: 8px 0;
+    font-size: 14px;
+}
+
+.topbar .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.topbar a {
+    color: #fff;
+    text-decoration: none;
+    margin-left: 15px;
+}
+
+  /* 3. HEADER (Navigation Area)   */
+
+.header {
+    background: #ffffff;
+    padding: 15px 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.navbar ul {
+    list-style: none;
+    display: flex;
+}
+
+.navbar ul li {
+    margin-left: 20px;
+}
+
+.navbar ul li a {
+    text-decoration: none;
+    color: #333;
+    font-weight: 500;
+}
+
+.navbar ul li a:hover {
+    color: #007bff;
+}
+
+  /* 4. HERO SECTION (Top Body Section)   */
+
+.hero {
+    background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
+                url('hero.jpg') center/cover no-repeat;
+    color: #fff;
+    padding: 100px 20px;
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.hero .btn {
+    background: #007bff;
+    color: #fff;
+    padding: 12px 25px;
+    border: none;
+    cursor: pointer;
+}
+
+  /* 5. BODY / CONTENT SECTIONS   */
+
+.section {
+    padding: 60px 0;
+}
+
+.section h2 {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+  /* 6. SIDEBAR (Optional but powerful for dashboards) */
+
+ .sidebar {
+
+    width: 250px;
+    background: #1b263b;
+    height: 100vh;
+    color: #fff;
+    position: fixed;
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 20px;
+}
+
+.sidebar ul li {
+    margin-bottom: 15px;
+}
+
+  /* 7. FOOTER   */
+.footer {
+    background: #0d1b2a;
+    color: #fff;
+    padding: 40px 0;
+    text-align: center;
+}
+
+.footer p {
+    font-size: 14px;
+}
+/* The footer CSS contains information about the following:
+   Copyright
+   Links
+   Contact info */
+
+  /* 8. RESPONSIVE DESIGN (VERY IMPORTANT)   */
+@media (max-width: 768px) {
+    .navbar ul {
+        flex-direction: column;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 28px;
+    }
+}
+
+/* .This CSS Ensures: */
+/* .Mobile friendliness */
+/* .Better user experience */

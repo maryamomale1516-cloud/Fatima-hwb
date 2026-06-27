@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event with prompt</title>
+</head>
+<body>
+    
+    <h1>Name Greeting App</h1>
+
+    <button onclick="askName()">Enter Your Name</button>
+
+    <script>
+        function askName(){
+            let name = prompt("What is your name?");
+            alert("Welcome " + name + "!")
+        }
+    </script>
+</body>
+</html>
